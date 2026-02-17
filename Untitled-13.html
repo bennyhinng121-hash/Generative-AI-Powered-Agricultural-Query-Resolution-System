@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Agri AI Smart Farming</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:linear-gradient(to right,#e8f5e9,#ffffff);}
+
+/* TOP BAR */
+.top-bar{
+background:linear-gradient(90deg,#1b5e20,#4caf50);
+color:white;
+padding:12px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* LOGIN */
+.login{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(120deg,#1b5e20,#4caf50,#81c784);
+}
+.login-box{
+background:white;
+padding:40px;
+border-radius:15px;
+width:320px;
+text-align:center;
+}
+
+/* HERO */
+.hero{
+height:60vh;
+background:url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6') center/cover;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.overlay{
+background:rgba(0,0,0,.6);
+padding:40px;
+border-radius:15px;
+color:white;
+text-align:center;
+}
+
+/* CARDS */
+.section{text-align:center;padding:40px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center}
+.card{
+background:white;
+width:260px;
+margin:15px;
+padding:20px;
+border-radius:15px;
+box-shadow:0 6px 20px rgba(0,0,0,.2);
+cursor:pointer;
+transition:.3s;
+}
+.card:hover{transform:translateY(-10px);background:#e8f5e9}
+
+/* SERVICE PAGE */
+.page{display:none;padding:30px}
+.result{
+margin-top:15px;
+padding:15px;
+background:#e8f5e9;
+border-radius:10px;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginPage">
+<div class="login-box">
+<h2>🌾 Farmer Login</h2>
+<input id="phone" placeholder="Phone Number">
+<button onclick="doLogin()">Login</button>
+</div>
+</div>
+
+<div id="mainSite" class="hidden">
+
+<div class="top-bar">
+<div>📞 +91 7075953712</div>
+<div>
+<i class="fab fa-instagram"></i>
+<i class="fab fa-facebook"></i>
+<i class="fab fa-whatsapp"></i>
+</div>
+</div>
+
+<section class="hero">
+<div class="overlay">
+<h1>Smart AI Farming Assistant</h1>
+<p>Select a Service</p>
+</div>
+</section>
+
+<div class="section" id="homeSection">
+<div class="cards">
+<div class="card" onclick="openPage('pest')">🐛 Pest Management</div>
+<div class="card" onclick="openPage('fert')">🌾 Fertilizer Advice</div>
+<div class="card" onclick="openPage('soil')">🧪 Soil Health</div>
+<div class="card" onclick="openPage('weather')">☁ Weather</div>
+<div class="card" onclick="openPage('market')">📊 Market Prices</div>
+</div>
+</div>
+
+<!-- SERVICE PAGES -->
+
+<div class="page" id="pest">
+<h2>Pest Management</h2>
+<button onclick="showResult('pestResult')">Search Pest Info</button>
+<div class="result" id="pestResult"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+<div class="page" id="fert">
+<h2>Fertilizer Advice</h2>
+<button onclick="showResult('fertResult')">Get Advice</button>
+<div class="result" id="fertResult"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+<div class="page" id="soil">
+<h2>Soil Health</h2>
+<button onclick="showResult('soilResult')">Analyze Soil</button>
+<div class="result" id="soilResult"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+<div class="page" id="weather">
+<h2>Weather</h2>
+<button onclick="getLocation()">Get My Location Weather</button>
+<div class="result" id="weatherResult"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+<div class="page" id="market">
+<h2>Market Prices</h2>
+<button onclick="showResult('marketResult')">Check Price</button>
+<div class="result" id="marketResult"></div>
+<button onclick="goHome()">Back</button>
+</div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+function doLogin(){
+const phone=document.getElementById("phone").value;
+if(phone.length<10){
+alert("Enter valid number");
+return;
+}
+document.getElementById("loginPage").style.display="none";
+document.getElementById("mainSite").classList.remove("hidden");
+}
+
+/* NAVIGATION */
+function openPage(id){
+document.getElementById("homeSection").style.display="none";
+document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+function goHome(){
+document.getElementById("homeSection").style.display="block";
+document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+}
+
+/* DEMO RESULTS */
+function showResult(id){
+document.getElementById(id).innerHTML=
+"AI Suggestion: Follow recommended farming practices.";
+}
+
+/* REAL WEATHER API */
+function getLocation(){
+if(!navigator.geolocation){
+alert("Location not supported");
+return;
+}
+navigator.geolocation.getCurrentPosition(showWeather, ()=>alert("Location denied"));
+}
+
+function showWeather(position){
+
+const lat=position.coords.latitude;
+const lon=position.coords.longitude;
+const API_KEY="PUT_YOUR_API_KEY_HERE";
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`)
+.then(res=>res.json())
+.then(data=>{
+
+if(!data.main){
+alert("API key error");
+return;
+}
+
+document.getElementById("weatherResult").innerHTML=
+`Location: ${data.name}<br>
+Temp: ${data.main.temp}°C<br>
+Condition: ${data.weather[0].description}`;
+});
+}
+
+</script>
+
+</body>
+</html>
